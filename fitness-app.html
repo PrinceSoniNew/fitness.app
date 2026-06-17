@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness & Nutrition Tracker</title>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/react.production.min.js"></script>
+    <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.10.3/recharts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+        
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0;
+        }
+        
+        input[type="date"],
+        input[type="text"],
+        input[type="number"],
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input[type="date"]:focus,
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+        
+        button {
+            padding: 10px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        button:hover {
+            background: #f0f0f0;
+        }
+        
+        button.active {
+            background: white;
+            border-color: #ddd;
+            font-weight: 500;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #ddd;
+            padding: 1.5rem;
+            background: white;
+        }
+        
+        .tab-button {
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1.5rem;
+            padding-bottom: 1.5rem;
+        }
+        
+        .tab-button.active {
+            color: #333;
+            border-bottom-color: #4CAF50;
+        }
+        
+        .tab-content {
+            padding: 2rem;
+            background: #f5f5f5;
+            min-height: calc(100vh - 100px);
+        }
+        
+        .date-selector {
+            margin-bottom: 2rem;
+        }
+        
+        .date-selector label {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .stat-value.info { color: #2196F3; }
+        .stat-value.success { color: #4CAF50; }
+        .stat-value.danger { color: #f44336; }
+        .stat-value.warning { color: #ff9800; }
+        
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .food-button {
+            padding: 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+        
+        .food-button:hover {
+            background: #f9f9f9;
+            border-color: #4CAF50;
+        }
+        
+        .food-button strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #333;
+        }
+        
+        .food-button small {
+            color: #999;
+            font-size: 11px;
+        }
+        
+        .card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        
+        .card h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            margin-top: 0;
+        }
+        
+        .food-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .food-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .food-item small {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .food-item button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 0;
+        }
+        
+        .exercise-button {
+            padding: 12px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+        
+        .exercise-button:hover {
+            background: #f0f0f0;
+        }
+        
+        .exercise-button strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .exercise-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #E3F2FD;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            color: #1976D2;
+        }
+        
+        .exercise-item strong {
+            display: block;
+            margin-bottom: 4px;
+        }
+        
+        .exercise-item button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            color: #1976D2;
+        }
+        
+        .empty-state {
+            color: #999;
+            font-size: 14px;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .progress-bar {
+            height: 6px;
+            background: #eee;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #4CAF50;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            padding: 20px;
+            margin-bottom: 2rem;
+        }
+        
+        .summary-section {
+            border-top: 1px solid #ddd;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        h4 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+        
+        .macro-summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        
+        .macro-item {
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+        
+        .macro-item small {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+        const { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } = window;
+
+        const FitnessApp = () => {
+            const [activeTab, setActiveTab] = useState('nutrition');
+            const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+            const [weight, setWeight] = useState(75);
+            const [dailyLogs, setDailyLogs] = useState({});
+            const [workoutLogs, setWorkoutLogs] = useState({});
+
+            const foodDatabase = {
+                'Peanut Butter + Banana': { cal: 320, protein: 12, carbs: 30, fat: 16 },
+                'Ghee + Roti': { cal: 280, protein: 4, carbs: 25, fat: 18 },
+                'Maida Bread + Jam': { cal: 180, protein: 3, carbs: 32, fat: 4 },
+                'Milk 200ml': { cal: 130, protein: 6.5, carbs: 10, fat: 7 },
+                'Mixed Dal Katori': { cal: 220, protein: 16, carbs: 35, fat: 2 },
+                'Baisan Halwa 50g': { cal: 240, protein: 6, carbs: 28, fat: 12 },
+                'Whey Protein (1/2 scoop)': { cal: 65, protein: 15, carbs: 1, fat: 1 },
+                'Paratha + Dahi': { cal: 320, protein: 10, carbs: 38, fat: 14 },
+                'Poha 50g': { cal: 160, protein: 3, carbs: 32, fat: 2 },
+                'Medium Ladoo': { cal: 280, protein: 6, carbs: 38, fat: 12 },
+                'Chai + Sugar': { cal: 80, protein: 1, carbs: 18, fat: 0.5 },
+                'Paneer 50g': { cal: 150, protein: 18, carbs: 2, fat: 8 },
+                'Sattu 50g': { cal: 180, protein: 8, carbs: 28, fat: 3 },
+                'Moong Dal 50g': { cal: 170, protein: 12, carbs: 30, fat: 1 },
+                'Sugarcane Juice 200ml': { cal: 180, protein: 0, carbs: 45, fat: 0 },
+                'Lassi 200ml': { cal: 140, protein: 5, carbs: 18, fat: 4 },
+                'Aloo Sabzi': { cal: 160, protein: 3, carbs: 20, fat: 8 },
+                'Aloo Mathi': { cal: 240, protein: 3, carbs: 32, fat: 11 },
+                'Aloo Dahi': { cal: 190, protein: 5, carbs: 25, fat: 8 },
+                'Bhindi': { cal: 50, protein: 2, carbs: 8, fat: 1 },
+                'Rajma': { cal: 200, protein: 14, carbs: 32, fat: 1 },
+                'Shimla Mirch + Tamatar': { cal: 40, protein: 1, carbs: 8, fat: 0.5 },
+                'Drum Stick': { cal: 35, protein: 2, carbs: 6, fat: 0.5 },
+                'Soya Chunks 30g': { cal: 120, protein: 18, carbs: 8, fat: 2 },
+                'Boiled Egg White': { cal: 17, protein: 3.6, carbs: 0.4, fat: 0.1 },
+                'Rice 1 Katori': { cal: 200, protein: 4, carbs: 45, fat: 0.3 },
+                'Chawal + Dal': { cal: 280, protein: 12, carbs: 48, fat: 1 }
+            };
+
+            const workoutPlans = {
+                'Monday': { name: 'Chest & Triceps', exercises: [
+                    { name: 'Bench Press', sets: 4, reps: 8, caloriesBurn: 45 },
+                    { name: 'Incline Dumbbell Press', sets: 3, reps: 10, caloriesBurn: 35 },
+                    { name: 'Cable Flyes', sets: 3, reps: 12, caloriesBurn: 28 },
+                    { name: 'Tricep Dips', sets: 3, reps: 10, caloriesBurn: 32 },
+                    { name: 'Rope Pushdown', sets: 3, reps: 12, caloriesBurn: 25 },
+                    { name: 'Overhead Press', sets: 3, reps: 8, caloriesBurn: 38 }
+                ]},
+                'Tuesday': { name: 'Back & Biceps', exercises: [
+                    { name: 'Lat Pulldown', sets: 4, reps: 8, caloriesBurn: 42 },
+                    { name: 'Bent Over Rows', sets: 4, reps: 8, caloriesBurn: 45 },
+                    { name: 'Pull-ups', sets: 3, reps: 10, caloriesBurn: 40 },
+                    { name: 'Barbell Curl', sets: 3, reps: 10, caloriesBurn: 30 },
+                    { name: 'Hammer Curl', sets: 3, reps: 12, caloriesBurn: 28 },
+                    { name: 'Face Pulls', sets: 3, reps: 15, caloriesBurn: 22 }
+                ]},
+                'Wednesday': { name: 'Legs (Heavy)', exercises: [
+                    { name: 'Barbell Squat', sets: 5, reps: 5, caloriesBurn: 55 },
+                    { name: 'Romanian Deadlift', sets: 4, reps: 8, caloriesBurn: 48 },
+                    { name: 'Leg Press', sets: 4, reps: 10, caloriesBurn: 42 },
+                    { name: 'Walking Lunges', sets: 3, reps: 12, caloriesBurn: 35 },
+                    { name: 'Leg Curls', sets: 3, reps: 12, caloriesBurn: 30 },
+                    { name: 'Calf Raises', sets: 4, reps: 15, caloriesBurn: 25 }
+                ]},
+                'Thursday': { name: 'Shoulders & Core', exercises: [
+                    { name: 'Military Press', sets: 4, reps: 8, caloriesBurn: 42 },
+                    { name: 'Lateral Raises', sets: 4, reps: 12, caloriesBurn: 28 },
+                    { name: 'Reverse Flyes', sets: 3, reps: 12, caloriesBurn: 25 },
+                    { name: 'Planks', sets: 3, reps: 60, caloriesBurn: 20 },
+                    { name: 'Cable Crunches', sets: 3, reps: 15, caloriesBurn: 18 },
+                    { name: 'Russian Twists', sets: 3, reps: 20, caloriesBurn: 22 }
+                ]},
+                'Friday': { name: 'Legs (Volume)', exercises: [
+                    { name: 'Leg Press', sets: 4, reps: 10, caloriesBurn: 42 },
+                    { name: 'Hack Squat', sets: 4, reps: 10, caloriesBurn: 40 },
+                    { name: 'Leg Extensions', sets: 3, reps: 12, caloriesBurn: 28 },
+                    { name: 'Leg Curls', sets: 4, reps: 12, caloriesBurn: 32 },
+                    { name: 'Sissy Squats', sets: 3, reps: 12, caloriesBurn: 28 },
+                    { name: 'Calf Raises', sets: 4, reps: 20, caloriesBurn: 30 }
+                ]},
+                'Saturday': { name: 'Arms & Cardio', exercises: [
+                    { name: 'Barbell Curl', sets: 4, reps: 8, caloriesBurn: 32 },
+                    { name: 'Tricep Rope Extensions', sets: 4, reps: 10, caloriesBurn: 30 },
+                    { name: 'Preacher Curls', sets: 3, reps: 10, caloriesBurn: 28 },
+                    { name: 'Overhead Tricep Extension', sets: 3, reps: 10, caloriesBurn: 28 },
+                    { name: 'Treadmill Sprints', sets: 8, reps: 30, caloriesBurn: 50 },
+                    { name: 'Jump Rope', sets: 3, reps: 60, caloriesBurn: 35 }
+                ]},
+                'Sunday': { name: 'Rest Day', exercises: [
+                    { name: 'Light Walk', sets: 1, reps: 30, caloriesBurn: 120 },
+                    { name: 'Stretching', sets: 1, reps: 15, caloriesBurn: 30 }
+                ]}
+            };
+
+            const handleAddFood = (foodName) => {
+                const newLog = {
+                    ...dailyLogs,
+                    [selectedDate]: [...(dailyLogs[selectedDate] || []), { name: foodName, id: Date.now() }]
+                };
+                setDailyLogs(newLog);
+            };
+
+            const handleRemoveFood = (id) => {
+                const newLog = {
+                    ...dailyLogs,
+                    [selectedDate]: (dailyLogs[selectedDate] || []).filter(f => f.id !== id)
+                };
+                setDailyLogs(newLog);
+            };
+
+            const handleAddWorkout = (exercise) => {
+                const newLog = {
+                    ...workoutLogs,
+                    [selectedDate]: {
+                        exercises: [...(workoutLogs[selectedDate]?.exercises || []), { ...exercise, id: Date.now() }]
+                    }
+                };
+                setWorkoutLogs(newLog);
+            };
+
+            const handleRemoveWorkout = (id) => {
+                const newLog = {
+                    ...workoutLogs,
+                    [selectedDate]: {
+                        ...workoutLogs[selectedDate],
+                        exercises: (workoutLogs[selectedDate]?.exercises || []).filter(e => e.id !== id)
+                    }
+                };
+                setWorkoutLogs(newLog);
+            };
+
+            const calculateDailyTotals = (date) => {
+                const foods = dailyLogs[date] || [];
+                const totals = foods.reduce((acc, food) => {
+                    const data = foodDatabase[food.name];
+                    return {
+                        calories: acc.calories + (data?.cal || 0),
+                        protein: acc.protein + (data?.protein || 0),
+                        carbs: acc.carbs + (data?.carbs || 0),
+                        fat: acc.fat + (data?.fat || 0)
+                    };
+                }, { calories: 0, protein: 0, carbs: 0, fat: 0 });
+                return totals;
+            };
+
+            const calculateWorkoutCalories = (date) => {
+                const workouts = workoutLogs[date]?.exercises || [];
+                return workouts.reduce((sum, ex) => sum + (ex.caloriesBurn || 0), 0);
+            };
+
+            const getDayWorkouts = () => {
+                const day = new Date(selectedDate);
+                const dayOfWeek = day.toLocaleDateString('en-US', { weekday: 'long' });
+                return workoutPlans[dayOfWeek] || workoutPlans['Monday'];
+            };
+
+            const get7DaySummary = () => {
+                const today = new Date(selectedDate);
+                const summaryData = [];
+                let totalCalIn = 0, totalCalOut = 0, totalProtein = 0;
+                
+                for (let i = 6; i >= 0; i--) {
+                    const date = new Date(today);
+                    date.setDate(date.getDate() - i);
+                    const dateStr = date.toISOString().split('T')[0];
+                    
+                    const foodCal = calculateDailyTotals(dateStr).calories;
+                    const workoutCal = calculateWorkoutCalories(dateStr);
+                    const protein = calculateDailyTotals(dateStr).protein;
+                    
+                    totalCalIn += foodCal;
+                    totalCalOut += workoutCal;
+                    totalProtein += protein;
+                    
+                    summaryData.push({
+                        date: date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                        caloriesIn: foodCal,
+                        caloriesOut: workoutCal,
+                        netCalories: foodCal - workoutCal
+                    });
+                }
+
+                return { summaryData, totalCalIn, totalCalOut, totalProtein };
+            };
+
+            const dayTotals = calculateDailyTotals(selectedDate);
+            const workoutCals = calculateWorkoutCalories(selectedDate);
+            const dayWorkouts = getDayWorkouts();
+            const summary7 = get7DaySummary();
+
+            return (
+                <div className="app-container">
+                    <div className="tabs">
+                        <button
+                            className={`tab-button ${activeTab === 'nutrition' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('nutrition')}
+                        >
+                            🍽️ Nutrition
+                        </button>
+                        <button
+                            className={`tab-button ${activeTab === 'workout' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('workout')}
+                        >
+                            💪 Workout
+                        </button>
+                        <button
+                            className={`tab-button ${activeTab === 'summary' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('summary')}
+                        >
+                            📊 Summary
+                        </button>
+                    </div>
+
+                    <div className="tab-content">
+                        {activeTab === 'nutrition' && (
+                            <div>
+                                <div className="date-selector">
+                                    <label>Select Date</label>
+                                    <input
+                                        type="date"
+                                        value={selectedDate}
+                                        onChange={(e) => setSelectedDate(e.target.value)}
+                                        style={{ width: '200px' }}
+                                    />
+                                </div>
+
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-label">Calories In</div>
+                                        <div className="stat-value info">{Math.round(dayTotals.calories)}</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-label">Protein</div>
+                                        <div className="stat-value success">{Math.round(dayTotals.protein)}g</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-label">Carbs</div>
+                                        <div className="stat-value">{Math.round(dayTotals.carbs)}g</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-label">Fat</div>
+                                        <div className="stat-value">{Math.round(dayTotals.fat)}g</div>
+                                    </div>
+                                </div>
+
+                                <h3 style={{ marginBottom: '1rem' }}>Add Foods</h3>
+                                <div className="food-grid">
+                                    {Object.keys(foodDatabase).map(food => (
+                                        <button
+                                            key={food}
+                                            className="food-button"
+                                            onClick={() => handleAddFood(food)}
+                                        >
+                                            <strong>{food}</strong>
+                                            <small>{foodDatabase[food].cal} cal • {foodDatabase[food].protein}g protein</small>
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div className="card">
+                                    <h3>Today's Intake</h3>
+                                    {(dailyLogs[selectedDate] || []).length === 0 ? (
+                                        <div className="empty-state">No foods logged yet</div>
+                                    ) : (
+                                        <div>
+                                            {(dailyLogs[selectedDate] || []).map(food => (
+                                                <div key={food.id} className="food-item">
+                                                    <div>
+                                                        <strong>{food.name}</strong>
+                                                        <small>{foodDatabase[food.name].cal} cal • {foodDatabase[food.name].protein}g protein</small>
+                                                    </div>
+                                                    <button onClick={() => handleRemoveFood(food.id)}>✕</button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'workout' && (
+                            <div>
+                                <div className="date-selector">
+                                    <label>Select Date</label>
+                                    <input
+                                        type="date"
+                                        value={selectedDate}
+                                        onChange={(e) => setSelectedDate(e.target.value)}
+                                        style={{ width: '200px' }}
+                                    />
+                                </div>
+
+                                <div className="stats-grid">
+                                    <div className="stat-card">
+                                        <div className="stat-label">Calories Burnt</div>
+                                        <div className="stat-value danger">{Math.round(workoutCals)}</div>
+                                    </div>
+                                    <div className="stat-card">
+                                        <div className="stat-label">Day Type</div>
+                                        <div style={{ fontSize: '14px', fontWeight: '500' }}>{dayWorkouts.name}</div>
+                                    </div>
+                                </div>
+
+                                <div className="card">
+                                    <h3>{dayWorkouts.name}</h3>
+                                    <div>
+                                        {dayWorkouts.exercises.map((exercise, idx) => (
+                                            <button
+                                                key={idx}
+                                                className="exercise-button"
+                                                onClick={() => handleAddWorkout(exercise)}
+                                            >
+                                                <strong>{exercise.name}</strong>
+                                                <small>{exercise.sets} sets × {exercise.reps} reps • {exercise.caloriesBurn} cal</small>
+                                            </button>
+                                        ))}
+                                    </div>
+
+                                    <h4 style={{ marginTop: '2rem' }}>Completed Exercises</h4>
+                                    {(workoutLogs[selectedDate]?.exercises || []).length === 0 ? (
+                                        <div className="empty-state">No exercises logged yet</div>
+                                    ) : (
+                                        <div>
+                                            {(workoutLogs[selectedDate]?.exercises || []).map(ex => (
+                                                <div key={ex.id} className="exercise-item">
+                                                    <div>
+                                                        <strong>{ex.name}</strong>
+                                                        <small>{ex.sets} sets × {ex.reps} reps • {ex.caloriesBurn} cal</small>
+                                                    </div>
+                                                    <button onClick={() => handleRemoveWorkout(ex.id)}>✕</button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'summary' && (
+                            <div>
+                                <div className="chart-container">
+                                    <h3>7-Day Overview</h3>
+                                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', marginBottom: '2rem' }}>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Total Cal In</div>
+                                            <div className="stat-value info">{Math.round(summary7.totalCalIn)}</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Total Cal Out</div>
+                                            <div className="stat-value danger">{Math.round(summary7.totalCalOut)}</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Net Calories</div>
+                                            <div className={`stat-value ${summary7.totalCalIn - summary7.totalCalOut > 0 ? 'warning' : 'success'}`}>
+                                                {Math.round(summary7.totalCalIn - summary7.totalCalOut)}
+                                            </div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Total Protein</div>
+                                            <div className="stat-value success">{Math.round(summary7.totalProtein)}g</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Current Weight</div>
+                                            <div className="stat-value">{weight}kg</div>
+                                        </div>
+                                        <div className="stat-card">
+                                            <div className="stat-label">Target Protein</div>
+                                            <div className="stat-value">{Math.round(weight * 1.8 * 7)}g</div>
+                                        </div>
+                                    </div>
+
+                                    <div className="summary-section">
+                                        <h4>Macros Summary</h4>
+                                        <div className="macro-summary">
+                                            <div className="macro-item">
+                                                <small>Protein Goal (7 days)</small>
+                                                <div style={{ fontSize: '16px', fontWeight: '600', marginTop: '4px' }}>
+                                                    {Math.round(summary7.totalProtein)} / {Math.round(weight * 1.8 * 7)}g
+                                                </div>
+                                                <div className="progress-bar">
+                                                    <div
+                                                        className="progress-fill"
+                                                        style={{
+                                                            width: `${Math.min(100, (summary7.totalProtein / (weight * 1.8 * 7)) * 100)}%`
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="macro-item">
+                                                <small>Net Calories (7 days)</small>
+                                                <div style={{ fontSize: '16px', fontWeight: '600', marginTop: '4px' }}>
+                                                    {Math.round(summary7.totalCalIn - summary7.totalCalOut)}
+                                                </div>
+                                                <small style={{ marginTop: '4px', display: 'block', color: '#999' }}>
+                                                    {summary7.totalCalIn - summary7.totalCalOut > 0 ? '+' : ''}{Math.round((summary7.totalCalIn - summary7.totalCalOut) / 7200)} kg (est.)
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<FitnessApp />);
+    </script>
+</body>
+</html>
